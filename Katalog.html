@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Katalog Maheera Snack</title>
+
+  <!-- Bootstrap & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+  <style>
+    body {
+      background-color: #fff9f3;
+    }
+
+    /* Navbar */
+    .navbar {
+      background-color: #fff !important;
+    }
+    .navbar-brand img {
+      height: 45px;
+      width: auto;
+      border-radius: 8px;
+      margin-right: 8px;
+    }
+    .nav-link {
+      color: #000 !important;
+      font-weight: 500;
+    }
+    .nav-link:hover {
+      color: #f4a261 !important;
+    }
+
+    /* Produk Card */
+    .card {
+      border-radius: 15px;
+      transition: transform 0.2s;
+    }
+    .card:hover {
+      transform: scale(1.03);
+    }
+
+    /* Tombol keranjang */
+    #cartFixedBtn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #f4a261;
+      color: white;
+      font-weight: bold;
+      border: none;
+      border-radius: 50px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      padding: 12px 20px;
+      z-index: 1000;
+    }
+    #cartCount {
+      background: red;
+      color: white;
+      border-radius: 50%;
+      padding: 2px 7px;
+      font-size: 12px;
+      position: absolute;
+      top: -5px;
+      right: -5px;
+    }
+
+    .rekening-info, .ewallet-info {
+      display: none;
+      background: #fff8e1;
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg sticky-top shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold text-black d-flex align-items-center" href="#">
+        <img src="logo.jpg" alt="logo"> Maheera Snack
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+        <ul class="navbar-nav">
+          <li class="nav-item"><a class="nav-link active" href="Index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="Katalog.html">Product</a></li>
+          <li class="nav-item"><a class="nav-link" href="Index2.html">About Me</a></li>
+          <li class="nav-item"><a class="nav-link" href="#foot">Contact Us</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Produk -->
+  <div class="container my-4">
+    <div class="row" id="productList"></div>
+  </div>
+
+  <!-- Tombol Keranjang -->
+  <button id="cartFixedBtn">
+    🛒 Keranjang
+    <span id="cartCount">0</span>
+  </button>
+
+  <!-- Modal Pop-up Keranjang -->
+  <div class="modal fade" id="cartModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header bg-warning">
+          <h5 class="modal-title">🛍️ Keranjang Belanja</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body">
+          <div id="cartItems"></div>
+          <hr>
+          <h5>Total: Rp <span id="cartTotal">0</span></h5>
+          <hr>
+
+          <h5 class="mt-3">📦 Data Pengiriman</h5>
+          <form id="checkoutForm">
+            <div class="mb-2">
+              <label>Nama Lengkap</label>
+              <input type="text" id="nama" class="form-control" required>
+            </div>
+            <div class="mb-2">
+              <label>Nomor WhatsApp</label>
+              <input type="text" id="nomor" class="form-control" placeholder="6281234567890" required>
+            </div>
+            <div class="mb-2">
+              <label>Alamat Lengkap</label>
+              <textarea id="alamat" class="form-control" required></textarea>
+            </div>
+            <div class="mb-2">
+              <label>Wilayah</label>
+              <select id="wilayah" class="form-select" required>
+                <option value="">Pilih wilayah</option>
+                <option value="Kalijambe">Kalijambe (Gratis Ongkir)</option>
+                <option value="Sragen">Sragen (Rp15.000)</option>
+                <option value="Gondangrejo">Gondangrejo (Gratis Ongkir)</option>
+                <option value="Karanganyar">Karanganyar (Rp15.000)</option>
+                <option value="Solo">Solo (Rp15.000)</option>
+                <option value="Luar">Luar Area</option>
+              </select>
+            </div>
+
+            <div class="mb-2">
+              <label>Titik Lokasi</label>
+              <div class="input-group">
+                <input type="text" id="lokasi" class="form-control" placeholder="Klik untuk ambil lokasi otomatis" readonly required>
+                <button type="button" class="btn btn-success" onclick="ambilLokasi()">📍 Ambil Lokasi</button>
+              </div>
+            </div>
+
+            <div class="mb-2">
+              <label>Tanggal Kirim</label>
+              <input type="date" id="tanggalKirim" class="form-control" required>
+            </div>
+
+            <div class="mb-2">
+              <label>Jam Kirim</label>
+              <input type="time" id="jamKirim" class="form-control" required>
+            </div>
+
+            <div class="mb-2">
+              <label>Metode Pembayaran</label>
+              <select id="metode" class="form-select" required onchange="tampilkanInfo()">
+                <option value="COD">COD (Bayar di tempat)</option>
+                <option value="Transfer">Transfer</option>
+                <option value="E-Wallet">E-Wallet</option>
+              </select>
+            </div>
+
+            <div id="rekening" class="rekening-info">
+              <strong>Transfer ke Rekening:</strong><br>
+              BCA: <b>1234567890</b> a.n <b>Dwi Cahyono</b>
+            </div>
+
+            <div id="ewallet" class="ewallet-info">
+              <strong>Nomor E-Wallet:</strong><br>
+              Dana / OVO / Gopay: <b>082134377848</b> a.n <b>Dwi Cahyono</b>
+            </div>
+          </form>
+
+          <hr>
+          <p id="ongkirInfo" class="fw-bold"></p>
+          <h5>Total Bayar: Rp <span id="grandTotal">0</span></h5>
+        </div>
+
+        <div class="modal-footer">
+          <button id="checkoutBtn" class="btn btn-success">Checkout via WhatsApp</button>
+          <a id="shopeeBtn" href="https://shopee.co.id/maheerasnack" class="btn btn-warning d-none" target="_blank">Pesan lewat Shopee</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const products = [
+      { id: 1, name: "Keripik Tempe Original", price: 10000, img: "produk1.png" },
+      { id: 2, name: "Keripik Tempe Pedas", price: 12000, img: "produk2.png" },
+
+    ];
+
+    const cart = {};
+    const productList = document.getElementById("productList");
+    const cartCount = document.getElementById("cartCount");
+    const cartItems = document.getElementById("cartItems");
+    const cartTotal = document.getElementById("cartTotal");
+    const grandTotal = document.getElementById("grandTotal");
+    const ongkirInfo = document.getElementById("ongkirInfo");
+    const shopeeBtn = document.getElementById("shopeeBtn");
+    const checkoutBtn = document.getElementById("checkoutBtn");
+
+    products.forEach(p => {
+      const col = document.createElement("div");
+      col.className = "col-md-4 mb-4";
+      col.innerHTML = `
+        <div class="card shadow-sm">
+          <img src="${p.img}" class="card-img-top" alt="${p.name}">
+          <div class="card-body text-center">
+            <h5>${p.name}</h5>
+            <p>Rp ${p.price.toLocaleString("id-ID")}</p>
+            <div class="d-flex justify-content-center align-items-center">
+              <button class="btn btn-outline-danger btn-sm me-2" onclick="updateQty(${p.id}, -1)">−</button>
+              <span id="qty-${p.id}" class="mx-2">0</span>
+              <button class="btn btn-outline-success btn-sm ms-2" onclick="updateQty(${p.id}, 1)">+</button>
+            </div>
+          </div>
+        </div>`;
+      productList.appendChild(col);
+    });
+
+    function updateQty(id, delta) {
+      cart[id] = (cart[id] || 0) + delta;
+      if (cart[id] <= 0) delete cart[id];
+      document.getElementById(`qty-${id}`).textContent = cart[id] || 0;
+      updateCartCount();
+    }
+
+    function updateCartCount() {
+      cartCount.textContent = Object.values(cart).reduce((a,b)=>a+b,0);
+    }
+
+    document.getElementById("cartFixedBtn").addEventListener("click", () => {
+      showCart();
+      new bootstrap.Modal(document.getElementById("cartModal")).show();
+    });
+
+    function showCart() {
+      cartItems.innerHTML = "";
+      let total = 0;
+      for (let id in cart) {
+        const p = products.find(x=>x.id==id);
+        const qty = cart[id];
+        const subtotal = p.price * qty;
+        total += subtotal;
+        cartItems.innerHTML += `
+          <div class="d-flex justify-content-between">
+            <span>${p.name} x ${qty}</span>
+            <span>Rp ${subtotal.toLocaleString("id-ID")}</span>
+          </div>`;
+      }
+      cartTotal.textContent = total.toLocaleString("id-ID");
+      grandTotal.textContent = total.toLocaleString("id-ID");
+    }
+
+    document.getElementById("wilayah").addEventListener("change", hitungOngkir);
+
+    function hitungOngkir() {
+      let wilayah = document.getElementById("wilayah").value;
+      let total = Object.entries(cart).reduce((a,[id,qty]) => a + products.find(p=>p.id==id).price*qty, 0);
+      let ongkir = 0;
+      let info = "";
+
+      if (["Kalijambe","Gondangrejo"].includes(wilayah)) {
+        info = "Gratis Ongkir untuk area " + wilayah;
+        ongkir = 0;
+        shopeeBtn.classList.add("d-none");
+        checkoutBtn.classList.remove("d-none");
+      } else if (["Sragen","Karanganyar","Solo"].includes(wilayah)) {
+        info = "Ongkir Rp15.000 ke area " + wilayah;
+        ongkir = 15000;
+        shopeeBtn.classList.add("d-none");
+        checkoutBtn.classList.remove("d-none");
+      } else {
+        info = "Area di luar jangkauan, silakan pesan via Shopee";
+        ongkir = 0;
+        shopeeBtn.classList.remove("d-none");
+        checkoutBtn.classList.add("d-none");
+      }
+
+      const totalAkhir = total + ongkir;
+      ongkirInfo.textContent = info;
+      grandTotal.textContent = totalAkhir.toLocaleString("id-ID");
+    }
+
+    function ambilLokasi() {
+      if (!navigator.geolocation) {
+        alert("Browser tidak mendukung lokasi otomatis.");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(pos => {
+        const { latitude, longitude } = pos.coords;
+        const link = `https://www.google.com/maps?q=${latitude},${longitude}`;
+        document.getElementById("lokasi").value = link;
+      }, () => {
+        alert("Gagal mendapatkan lokasi. Aktifkan GPS dan izin lokasi browser.");
+      });
+    }
+
+    function tampilkanInfo() {
+      const metode = document.getElementById("metode").value;
+      document.getElementById("rekening").style.display = metode === "Transfer" ? "block" : "none";
+      document.getElementById("ewallet").style.display = metode === "E-Wallet" ? "block" : "none";
+    }
+
+    checkoutBtn.addEventListener("click", () => {
+      const nama = document.getElementById("nama").value;
+      const nomor = document.getElementById("nomor").value;
+      const alamat = document.getElementById("alamat").value;
+      const wilayah = document.getElementById("wilayah").value;
+      const lokasi = document.getElementById("lokasi").value;
+      const tanggalKirim = document.getElementById("tanggalKirim").value;
+      const jamKirim = document.getElementById("jamKirim").value;
+      const metode = document.getElementById("metode").value;
+      const total = grandTotal.textContent;
+
+      if (!nama || !nomor || !alamat || !wilayah || !lokasi || !metode || !tanggalKirim || !jamKirim) {
+        alert("Mohon lengkapi semua data pengiriman!");
+        return;
+      }
+
+      let pesan = `*Pesanan Maheera Snack*%0A`;
+      for (let id in cart) {
+        const p = products.find(x=>x.id==id);
+        pesan += `- ${p.name} x ${cart[id]}%0A`;
+      }
+      pesan += `%0A*Total Bayar:* Rp${total}%0A*Wilayah:* ${wilayah}%0A*Metode:* ${metode}%0A*Jadwal Kirim:* ${tanggalKirim} ${jamKirim}%0A%0A*Nama:* ${nama}%0A*Alamat:* ${alamat}%0A*Titik Lokasi:* ${lokasi}%0A`;
+
+      const url = `https://wa.me/6282134377848?text=${pesan}`;
+      window.open(url, "_blank");
+    });
+  </script>
+</body>
+</html>
